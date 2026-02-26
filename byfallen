@@ -1,0 +1,1858 @@
+--[[
+    SPECTRUM HUB v8.1.0
+    Desenvolvido por FallenCrown1t
+    Painel profissional com Aimbot, ESP, Visuals e Sistema de Perfis
+]]
+
+-- SERVIÇOS
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local CoreGui = game:GetService("CoreGui")
+local Camera = workspace.CurrentCamera
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+-- VARIÁVEIS GLOBAIS
+local SpectrumHub = {}
+local Connections = {}
+local Drawings = {}
+local Settings = {}
+local Profiles = {}
+local MenuVisible = true
+local MenuKeyPressed = false
+local lastMenuKeyPress = 0
+local isMinimized = false
+
+-- CONFIGURAÇÕES PADRÃO
+Settings = {
+    Menu = {
+        Key = "Insert"
+    },
+    Aimbot = {
+        Enabled = false,
+        ActivationMode = "Hold",
+        Key = "Mouse2",
+        TargetPart = "Head",
+        Smoothness = 50,
+        Prediction = 0,
+        FOV = 90,
+        ShowFOV = false,
+        FOVColor = Color3.fromRGB(130, 70, 255),
+        FOVFilled = false,
+        FOVTransparency = 0.5,
+        ShowDot = false,
+        DotColor = Color3.fromRGB(255, 255, 255),
+        DotSize = 5,
+        WallCheck = false,
+        TeamCheck = false,
+        AliveCheck = true,
+        VisibilityCheck = false
+    },
+    Visuals = {
+        Crosshair = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 255, 255),
+            Size = 20,
+            Gap = 5,
+            Thickness = 2
+        },
+        Watermark = {
+            Enabled = false,
+            Color = Color3.fromRGB(130, 70, 255)
+        },
+        FPS = {
+            Enabled = false
+        },
+        Hitmarker = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 255, 255),
+            Sound = false
+        },
+        KillEffect = {
+            Enabled = false,
+            Type = "Explosion"
+        }
+    },
+    ESP = {
+        Enabled = false,
+        TeamCheck = true,
+        StreamProof = false,
+        Box = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 0, 0),
+            Outline = true,
+            Type = "2D"
+        },
+        Name = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 255, 255)
+        },
+        Distance = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 255, 255)
+        },
+        Health = {
+            Enabled = false,
+            Bar = true,
+            Color = Color3.fromRGB(0, 255, 0)
+        },
+        Weapon = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 255, 255)
+        },
+        Tracer = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 0, 0),
+            Thickness = 1,
+            Position = "Bottom"
+        },
+        Skeleton = {
+            Enabled = false,
+            Color = Color3.fromRGB(255, 255, 255),
+            Thickness = 1
+        },
+        Chams = {
+            Enabled = false,
+            Color = Color3.fromRGB(130, 70, 255)
+        }
+    },
+    Misc = {
+        BHop = false,
+        NoClip = false,
+        WalkSpeed = 16,
+        JumpPower = 50,
+        AirJump = false,
+        InfiniteJump = false,
+        NoFallDamage = false,
+        AntiAim = {
+            Enabled = false,
+            Type = "Spin",
+            Speed = 10
+        },
+        StreamProof = false
+    },
+    Profiles = {
+        Current = "Default"
+    }
+}
+
+-- CRIAÇÃO DA INTERFACE
+local function CreateUI()
+    -- ScreenGui principal
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "SpectrumHub"
+    ScreenGui.Parent = CoreGui
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    
+    -- Splash Screen (animação de abertura)
+    local SplashFrame = Instance.new("Frame")
+    SplashFrame.Name = "Splash"
+    SplashFrame.Size = UDim2.new(0, 400, 0, 200)
+    SplashFrame.Position = UDim2.new(0.5, -200, 0.5, -100)
+    SplashFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    SplashFrame.BackgroundTransparency = 1
+    SplashFrame.Parent = ScreenGui
+    
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = SplashFrame
+    
+    local SplashTitle = Instance.new("TextLabel")
+    SplashTitle.Name = "Title"
+    SplashTitle.Size = UDim2.new(1, 0, 0.5, 0)
+    SplashTitle.Position = UDim2.new(0, 0, 0.25, 0)
+    SplashTitle.BackgroundTransparency = 1
+    SplashTitle.Text = "SPECTRUM HUB"
+    SplashTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    SplashTitle.TextScaled = true
+    SplashTitle.Font = Enum.Font.GothamBold
+    SplashTitle.TextTransparency = 1
+    SplashTitle.Parent = SplashFrame
+    
+    local SplashCredits = Instance.new("TextLabel")
+    SplashCredits.Name = "Credits"
+    SplashCredits.Size = UDim2.new(1, 0, 0.25, 0)
+    SplashCredits.Position = UDim2.new(0, 0, 0.75, 0)
+    SplashCredits.BackgroundTransparency = 1
+    SplashCredits.Text = "FallenCrown1t"
+    SplashCredits.TextColor3 = Color3.fromRGB(130, 70, 255)
+    SplashCredits.TextScaled = true
+    SplashCredits.Font = Enum.Font.Gotham
+    SplashCredits.TextTransparency = 1
+    SplashCredits.Parent = SplashFrame
+    
+    -- Animação de fade-in
+    TweenService:Create(SplashFrame, TweenInfo.new(1, Enum.EasingStyle.Quad), {BackgroundTransparency = 0}):Play()
+    TweenService:Create(SplashTitle, TweenInfo.new(1, Enum.EasingStyle.Quad), {TextTransparency = 0}):Play()
+    TweenService:Create(SplashCredits, TweenInfo.new(1, Enum.EasingStyle.Quad), {TextTransparency = 0}):Play()
+    
+    task.wait(2)
+    
+    -- Fade-out e criação do menu principal
+    TweenService:Create(SplashFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(SplashTitle, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {TextTransparency = 1}):Play()
+    TweenService:Create(SplashCredits, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {TextTransparency = 1}):Play()
+    
+    task.wait(0.5)
+    SplashFrame:Destroy()
+    
+    -- PAINEL PRINCIPAL
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = "MainFrame"
+    MainFrame.Size = UDim2.new(0, 750, 0, 600)
+    MainFrame.Position = UDim2.new(0.5, -375, 0.5, -300)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    MainFrame.BackgroundTransparency = 0
+    MainFrame.ClipsDescendants = true
+    MainFrame.Parent = ScreenGui
+    
+    local MainCorner = Instance.new("UICorner")
+    MainCorner.CornerRadius = UDim.new(0, 8)
+    MainCorner.Parent = MainFrame
+    
+    -- Sombra
+    local Shadow = Instance.new("ImageLabel")
+    Shadow.Name = "Shadow"
+    Shadow.Size = UDim2.new(1, 20, 1, 20)
+    Shadow.Position = UDim2.new(0, -10, 0, -10)
+    Shadow.BackgroundTransparency = 1
+    Shadow.Image = "rbxassetid://6014261993"
+    Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+    Shadow.ImageTransparency = 0.5
+    Shadow.ScaleType = Enum.ScaleType.Slice
+    Shadow.SliceCenter = Rect.new(10, 10, 10, 10)
+    Shadow.Parent = MainFrame
+    
+    -- BARRA SUPERIOR (ARRASTÁVEL)
+    local TopBar = Instance.new("Frame")
+    TopBar.Name = "TopBar"
+    TopBar.Size = UDim2.new(1, 0, 0, 35)
+    TopBar.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+    TopBar.BorderSize = 0
+    TopBar.Parent = MainFrame
+    
+    local TopBarCorner = Instance.new("UICorner")
+    TopBarCorner.CornerRadius = UDim.new(0, 8)
+    TopBarCorner.Parent = TopBar
+    
+    -- Título
+    local Title = Instance.new("TextLabel")
+    Title.Name = "Title"
+    Title.Size = UDim2.new(0, 200, 1, 0)
+    Title.Position = UDim2.new(0, 10, 0, 0)
+    Title.BackgroundTransparency = 1
+    Title.Text = "SPECTRUM HUB"
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 16
+    Title.Parent = TopBar
+    
+    -- Créditos
+    local Credits = Instance.new("TextLabel")
+    Credits.Name = "Credits"
+    Credits.Size = UDim2.new(0, 150, 1, 0)
+    Credits.Position = UDim2.new(0.5, -75, 0, 0)
+    Credits.BackgroundTransparency = 1
+    Credits.Text = "FallenCrown1t"
+    Credits.TextColor3 = Color3.fromRGB(130, 70, 255)
+    Credits.Font = Enum.Font.Gotham
+    Credits.TextSize = 14
+    Credits.Parent = TopBar
+    
+    -- Botões de controle
+    local CloseButton = Instance.new("TextButton")
+    CloseButton.Name = "CloseButton"
+    CloseButton.Size = UDim2.new(0, 25, 0, 25)
+    CloseButton.Position = UDim2.new(1, -30, 0.5, -12.5)
+    CloseButton.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+    CloseButton.Text = "×"
+    CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseButton.TextSize = 18
+    CloseButton.Font = Enum.Font.GothamBold
+    CloseButton.Parent = TopBar
+    
+    local CloseCorner = Instance.new("UICorner")
+    CloseCorner.CornerRadius = UDim.new(0, 4)
+    CloseCorner.Parent = CloseButton
+    
+    local MinimizeButton = Instance.new("TextButton")
+    MinimizeButton.Name = "MinimizeButton"
+    MinimizeButton.Size = UDim2.new(0, 25, 0, 25)
+    MinimizeButton.Position = UDim2.new(1, -60, 0.5, -12.5)
+    MinimizeButton.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+    MinimizeButton.Text = "−"
+    MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    MinimizeButton.TextSize = 18
+    MinimizeButton.Font = Enum.Font.GothamBold
+    MinimizeButton.Parent = TopBar
+    
+    local MinimizeCorner = Instance.new("UICorner")
+    MinimizeCorner.CornerRadius = UDim.new(0, 4)
+    MinimizeCorner.Parent = MinimizeButton
+    
+    -- Sistema de arrastar
+    local dragging = false
+    local dragInput
+    local dragStart
+    local startPos
+    
+    TopBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = MainFrame.Position
+            
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    
+    TopBar.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            dragInput = input
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    
+    -- Minimizar
+    MinimizeButton.MouseButton1Click:Connect(function()
+        isMinimized = not isMinimized
+        if isMinimized then
+            MainFrame:TweenSize(UDim2.new(0, 750, 0, 35), "Out", "Quad", 0.2, true)
+        else
+            MainFrame:TweenSize(UDim2.new(0, 750, 0, 600), "Out", "Quad", 0.2, true)
+        end
+    end)
+    
+    -- Fechar
+    CloseButton.MouseButton1Click:Connect(function()
+        -- Desconectar todos os eventos
+        for _, connection in pairs(Connections) do
+            if connection then
+                connection:Disconnect()
+            end
+        end
+        
+        -- Destruir todos os drawings
+        for _, drawing in pairs(Drawings) do
+            if drawing then
+                drawing:Remove()
+            end
+        end
+        
+        -- Destruir GUI
+        ScreenGui:Destroy()
+    end)
+    
+    -- ABAS
+    local TabsFrame = Instance.new("Frame")
+    TabsFrame.Name = "TabsFrame"
+    TabsFrame.Size = UDim2.new(1, 0, 0, 40)
+    TabsFrame.Position = UDim2.new(0, 0, 0, 35)
+    TabsFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+    TabsFrame.BorderSize = 0
+    TabsFrame.Parent = MainFrame
+    
+    local TabsList = {
+        "AIMBOT",
+        "VISUALS",
+        "ESP",
+        "MISC",
+        "PROFILES",
+        "OTHERS"
+    }
+    
+    local Tabs = {}
+    local TabButtons = {}
+    local ActiveTab = "AIMBOT"
+    
+    -- Container das abas
+    local TabButtonsFrame = Instance.new("Frame")
+    TabButtonsFrame.Name = "TabButtonsFrame"
+    TabButtonsFrame.Size = UDim2.new(1, -20, 1, 0)
+    TabButtonsFrame.Position = UDim2.new(0, 10, 0, 0)
+    TabButtonsFrame.BackgroundTransparency = 1
+    TabButtonsFrame.Parent = TabsFrame
+    
+    local TabButtonSize = 750 / #TabsList - 10
+    
+    for i, tabName in ipairs(TabsList) do
+        local TabButton = Instance.new("TextButton")
+        TabButton.Name = tabName .. "Button"
+        TabButton.Size = UDim2.new(0, TabButtonSize, 1, 0)
+        TabButton.Position = UDim2.new(0, (i-1) * (TabButtonSize + 5), 0, 0)
+        TabButton.BackgroundTransparency = 1
+        TabButton.Text = tabName
+        TabButton.TextColor3 = Color3.fromRGB(170, 170, 170)
+        TabButton.Font = Enum.Font.Gotham
+        TabButton.TextSize = 14
+        TabButton.Parent = TabButtonsFrame
+        
+        local Underline = Instance.new("Frame")
+        Underline.Name = "Underline"
+        Underline.Size = UDim2.new(1, 0, 0, 2)
+        Underline.Position = UDim2.new(0, 0, 1, -2)
+        Underline.BackgroundColor3 = Color3.fromRGB(130, 70, 255)
+        Underline.BackgroundTransparency = tabName == ActiveTab and 0 or 1
+        Underline.BorderSize = 0
+        Underline.Parent = TabButton
+        
+        TabButtons[tabName] = {
+            Button = TabButton,
+            Underline = Underline
+        }
+        
+        TabButton.MouseButton1Click:Connect(function()
+            ActiveTab = tabName
+            
+            -- Atualizar UI das abas
+            for name, data in pairs(TabButtons) do
+                data.Button.TextColor3 = name == ActiveTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(170, 170, 170)
+                data.Underline.BackgroundTransparency = name == ActiveTab and 0 or 1
+            end
+            
+            -- Mostrar conteúdo da aba ativa
+            for name, container in pairs(Tabs) do
+                container.Visible = name == ActiveTab
+            end
+        end)
+    end
+    
+    -- CONTAINER DAS ABAS
+    local ContentFrame = Instance.new("Frame")
+    ContentFrame.Name = "ContentFrame"
+    ContentFrame.Size = UDim2.new(1, -20, 1, -95)
+    ContentFrame.Position = UDim2.new(0, 10, 0, 85)
+    ContentFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    ContentFrame.BorderSize = 0
+    ContentFrame.Parent = MainFrame
+    
+    -- ScrollingFrame para cada aba
+    for _, tabName in ipairs(TabsList) do
+        local ScrollingFrame = Instance.new("ScrollingFrame")
+        ScrollingFrame.Name = tabName .. "Container"
+        ScrollingFrame.Size = UDim2.new(1, 0, 1, 0)
+        ScrollingFrame.BackgroundTransparency = 1
+        ScrollingFrame.BorderSize = 0
+        ScrollingFrame.ScrollBarThickness = 5
+        ScrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(130, 70, 255)
+        ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+        ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        ScrollingFrame.Visible = tabName == "AIMBOT"
+        ScrollingFrame.Parent = ContentFrame
+        
+        Tabs[tabName] = ScrollingFrame
+    end
+    
+    -- FUNÇÕES AUXILIARES DE UI
+    local function CreateSection(parent, title)
+        local Section = Instance.new("Frame")
+        Section.Name = title .. "Section"
+        Section.Size = UDim2.new(1, -20, 0, 0)
+        Section.Position = UDim2.new(0, 10, 0, 0)
+        Section.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+        Section.BorderSize = 0
+        Section.AutomaticSize = Enum.AutomaticSize.Y
+        Section.Parent = parent
+        
+        local SectionCorner = Instance.new("UICorner")
+        SectionCorner.CornerRadius = UDim.new(0, 6)
+        SectionCorner.Parent = Section
+        
+        local SectionTitle = Instance.new("TextLabel")
+        SectionTitle.Name = "Title"
+        SectionTitle.Size = UDim2.new(1, -20, 0, 30)
+        SectionTitle.Position = UDim2.new(0, 10, 0, 5)
+        SectionTitle.BackgroundTransparency = 1
+        SectionTitle.Text = title
+        SectionTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+        SectionTitle.TextXAlignment = Enum.TextXAlignment.Left
+        SectionTitle.Font = Enum.Font.GothamBold
+        SectionTitle.TextSize = 16
+        SectionTitle.Parent = Section
+        
+        local SectionContent = Instance.new("Frame")
+        SectionContent.Name = "Content"
+        SectionContent.Size = UDim2.new(1, -20, 0, 0)
+        SectionContent.Position = UDim2.new(0, 10, 0, 40)
+        SectionContent.BackgroundTransparency = 1
+        SectionContent.AutomaticSize = Enum.AutomaticSize.Y
+        SectionContent.Parent = Section
+        
+        return Section, SectionContent
+    end
+    
+    local function CreateToggle(parent, title, desc, settingPath)
+        local ToggleFrame = Instance.new("Frame")
+        ToggleFrame.Name = title .. "Toggle"
+        ToggleFrame.Size = UDim2.new(1, 0, 0, 40)
+        ToggleFrame.BackgroundTransparency = 1
+        ToggleFrame.Parent = parent
+        
+        local TitleLabel = Instance.new("TextLabel")
+        TitleLabel.Name = "Title"
+        TitleLabel.Size = UDim2.new(0, 200, 1, 0)
+        TitleLabel.BackgroundTransparency = 1
+        TitleLabel.Text = title
+        TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        TitleLabel.Font = Enum.Font.Gotham
+        TitleLabel.TextSize = 14
+        TitleLabel.Parent = ToggleFrame
+        
+        local DescLabel = Instance.new("TextLabel")
+        DescLabel.Name = "Desc"
+        DescLabel.Size = UDim2.new(0, 200, 1, 0)
+        DescLabel.Position = UDim2.new(0, 205, 0, 0)
+        DescLabel.BackgroundTransparency = 1
+        DescLabel.Text = desc
+        DescLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+        DescLabel.TextXAlignment = Enum.TextXAlignment.Left
+        DescLabel.Font = Enum.Font.Gotham
+        DescLabel.TextSize = 12
+        DescLabel.Parent = ToggleFrame
+        
+        local ToggleButton = Instance.new("TextButton")
+        ToggleButton.Name = "Toggle"
+        ToggleButton.Size = UDim2.new(0, 50, 0, 24)
+        ToggleButton.Position = UDim2.new(1, -60, 0.5, -12)
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+        ToggleButton.Text = ""
+        ToggleButton.Parent = ToggleFrame
+        
+        local ToggleCorner = Instance.new("UICorner")
+        ToggleCorner.CornerRadius = UDim.new(1, 0)
+        ToggleCorner.Parent = ToggleButton
+        
+        local ToggleIndicator = Instance.new("Frame")
+        ToggleIndicator.Name = "Indicator"
+        ToggleIndicator.Size = UDim2.new(0, 20, 0, 20)
+        ToggleIndicator.Position = UDim2.new(0, 2, 0.5, -10)
+        ToggleIndicator.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        ToggleIndicator.Parent = ToggleButton
+        
+        local IndicatorCorner = Instance.new("UICorner")
+        IndicatorCorner.CornerRadius = UDim.new(1, 0)
+        IndicatorCorner.Parent = ToggleIndicator
+        
+        -- Função para atualizar toggle
+        local function updateToggle()
+            local keys = {}
+            for key in string.gmatch(settingPath, "[^%.]+") do
+                table.insert(keys, key)
+            end
+            
+            local value = Settings
+            for i, key in ipairs(keys) do
+                value = value[key]
+                if value == nil then break end
+            end
+            
+            if value then
+                ToggleButton.BackgroundColor3 = Color3.fromRGB(130, 70, 255)
+                ToggleIndicator.Position = UDim2.new(1, -22, 0.5, -10)
+            else
+                ToggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+                ToggleIndicator.Position = UDim2.new(0, 2, 0.5, -10)
+            end
+        end
+        
+        updateToggle()
+        
+        ToggleButton.MouseButton1Click:Connect(function()
+            local keys = {}
+            for key in string.gmatch(settingPath, "[^%.]+") do
+                table.insert(keys, key)
+            end
+            
+            local setting = Settings
+            for i = 1, #keys - 1 do
+                setting = setting[keys[i]]
+            end
+            
+            setting[keys[#keys]] = not setting[keys[#keys]]
+            updateToggle()
+        end)
+        
+        return ToggleFrame
+    end
+    
+    local function CreateSlider(parent, title, desc, settingPath, min, max, suffix)
+        local SliderFrame = Instance.new("Frame")
+        SliderFrame.Name = title .. "Slider"
+        SliderFrame.Size = UDim2.new(1, 0, 0, 50)
+        SliderFrame.BackgroundTransparency = 1
+        SliderFrame.Parent = parent
+        
+        local TitleLabel = Instance.new("TextLabel")
+        TitleLabel.Name = "Title"
+        TitleLabel.Size = UDim2.new(0, 200, 0, 20)
+        TitleLabel.BackgroundTransparency = 1
+        TitleLabel.Text = title
+        TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        TitleLabel.Font = Enum.Font.Gotham
+        TitleLabel.TextSize = 14
+        TitleLabel.Parent = SliderFrame
+        
+        local DescLabel = Instance.new("TextLabel")
+        DescLabel.Name = "Desc"
+        DescLabel.Size = UDim2.new(0, 200, 0, 20)
+        DescLabel.Position = UDim2.new(0, 205, 0, 0)
+        DescLabel.BackgroundTransparency = 1
+        DescLabel.Text = desc
+        DescLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+        DescLabel.TextXAlignment = Enum.TextXAlignment.Left
+        DescLabel.Font = Enum.Font.Gotham
+        DescLabel.TextSize = 12
+        DescLabel.Parent = SliderFrame
+        
+        local ValueLabel = Instance.new("TextLabel")
+        ValueLabel.Name = "Value"
+        ValueLabel.Size = UDim2.new(0, 50, 0, 20)
+        ValueLabel.Position = UDim2.new(1, -110, 0, 0)
+        ValueLabel.BackgroundTransparency = 1
+        ValueLabel.Text = "0" .. (suffix or "")
+        ValueLabel.TextColor3 = Color3.fromRGB(130, 70, 255)
+        ValueLabel.Font = Enum.Font.GothamBold
+        ValueLabel.TextSize = 14
+        ValueLabel.Parent = SliderFrame
+        
+        local SliderBar = Instance.new("Frame")
+        SliderBar.Name = "Bar"
+        SliderBar.Size = UDim2.new(0, 300, 0, 4)
+        SliderBar.Position = UDim2.new(0, 0, 1, -20)
+        SliderBar.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+        SliderBar.Parent = SliderFrame
+        
+        local SliderCorner = Instance.new("UICorner")
+        SliderCorner.CornerRadius = UDim.new(1, 0)
+        SliderCorner.Parent = SliderBar
+        
+        local SliderFill = Instance.new("Frame")
+        SliderFill.Name = "Fill"
+        SliderFill.Size = UDim2.new(0, 0, 1, 0)
+        SliderFill.BackgroundColor3 = Color3.fromRGB(130, 70, 255)
+        SliderFill.Parent = SliderBar
+        
+        local FillCorner = Instance.new("UICorner")
+        FillCorner.CornerRadius = UDim.new(1, 0)
+        FillCorner.Parent = SliderFill
+        
+        local SliderButton = Instance.new("TextButton")
+        SliderButton.Name = "Button"
+        SliderButton.Size = UDim2.new(0, 20, 0, 20)
+        SliderButton.Position = UDim2.new(0, 0, 1, -28)
+        SliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        SliderButton.Text = ""
+        SliderButton.ZIndex = 2
+        SliderButton.Parent = SliderFrame
+        
+        local ButtonCorner = Instance.new("UICorner")
+        ButtonCorner.CornerRadius = UDim.new(1, 0)
+        ButtonCorner.Parent = SliderButton
+        
+        local ButtonStroke = Instance.new("UIStroke")
+        ButtonStroke.Color = Color3.fromRGB(130, 70, 255)
+        ButtonStroke.Thickness = 1
+        ButtonStroke.Parent = SliderButton
+        
+        -- Função para atualizar slider
+        local function updateSlider(value)
+            local keys = {}
+            for key in string.gmatch(settingPath, "[^%.]+") do
+                table.insert(keys, key)
+            end
+            
+            local setting = Settings
+            for i = 1, #keys - 1 do
+                setting = setting[keys[i]]
+            end
+            
+            setting[keys[#keys]] = value
+            ValueLabel.Text = math.floor(value) .. (suffix or "")
+            SliderFill.Size = UDim2.new((value - min) / (max - min), 0, 1, 0)
+            SliderButton.Position = UDim2.new((value - min) / (max - min), -10, 1, -28)
+        end
+        
+        -- Inicializar
+        local keys = {}
+        for key in string.gmatch(settingPath, "[^%.]+") do
+            table.insert(keys, key)
+        end
+        
+        local currentValue = Settings
+        for i, key in ipairs(keys) do
+            currentValue = currentValue[key]
+        end
+        
+        updateSlider(currentValue)
+        
+        -- Eventos de arrasto
+        local dragging = false
+        
+        SliderButton.MouseButton1Down:Connect(function()
+            dragging = true
+        end)
+        
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                dragging = false
+            end
+        end)
+        
+        UserInputService.InputChanged:Connect(function(input)
+            if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+                local mousePos = UserInputService:GetMouseLocation()
+                local barPos = SliderBar.AbsolutePosition
+                local barSize = SliderBar.AbsoluteSize.X
+                
+                local relativeX = math.clamp(mousePos.X - barPos.X, 0, barSize)
+                local value = min + (relativeX / barSize) * (max - min)
+                value = math.floor(value)
+                
+                updateSlider(value)
+            end
+        end)
+        
+        return SliderFrame
+    end
+    
+    local function CreateDropdown(parent, title, desc, settingPath, options)
+        local DropdownFrame = Instance.new("Frame")
+        DropdownFrame.Name = title .. "Dropdown"
+        DropdownFrame.Size = UDim2.new(1, 0, 0, 40)
+        DropdownFrame.BackgroundTransparency = 1
+        DropdownFrame.Parent = parent
+        
+        local TitleLabel = Instance.new("TextLabel")
+        TitleLabel.Name = "Title"
+        TitleLabel.Size = UDim2.new(0, 200, 1, 0)
+        TitleLabel.BackgroundTransparency = 1
+        TitleLabel.Text = title
+        TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        TitleLabel.Font = Enum.Font.Gotham
+        TitleLabel.TextSize = 14
+        TitleLabel.Parent = DropdownFrame
+        
+        local DescLabel = Instance.new("TextLabel")
+        DescLabel.Name = "Desc"
+        DescLabel.Size = UDim2.new(0, 200, 1, 0)
+        DescLabel.Position = UDim2.new(0, 205, 0, 0)
+        DescLabel.BackgroundTransparency = 1
+        DescLabel.Text = desc
+        DescLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+        DescLabel.TextXAlignment = Enum.TextXAlignment.Left
+        DescLabel.Font = Enum.Font.Gotham
+        DescLabel.TextSize = 12
+        DescLabel.Parent = DropdownFrame
+        
+        local DropdownButton = Instance.new("TextButton")
+        DropdownButton.Name = "Button"
+        DropdownButton.Size = UDim2.new(0, 150, 0, 30)
+        DropdownButton.Position = UDim2.new(1, -160, 0.5, -15)
+        DropdownButton.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+        DropdownButton.Text = ""
+        DropdownButton.Parent = DropdownFrame
+        
+        local ButtonCorner = Instance.new("UICorner")
+        ButtonCorner.CornerRadius = UDim.new(0, 4)
+        ButtonCorner.Parent = DropdownButton
+        
+        local ButtonStroke = Instance.new("UIStroke")
+        ButtonStroke.Color = Color3.fromRGB(130, 70, 255)
+        ButtonStroke.Thickness = 1
+        ButtonStroke.Parent = DropdownButton
+        
+        local SelectedLabel = Instance.new("TextLabel")
+        SelectedLabel.Name = "Selected"
+        SelectedLabel.Size = UDim2.new(1, -10, 1, 0)
+        SelectedLabel.Position = UDim2.new(0, 5, 0, 0)
+        SelectedLabel.BackgroundTransparency = 1
+        SelectedLabel.Text = ""
+        SelectedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        SelectedLabel.TextXAlignment = Enum.TextXAlignment.Left
+        SelectedLabel.Font = Enum.Font.Gotham
+        SelectedLabel.TextSize = 14
+        SelectedLabel.Parent = DropdownButton
+        
+        local ArrowLabel = Instance.new("TextLabel")
+        ArrowLabel.Name = "Arrow"
+        ArrowLabel.Size = UDim2.new(0, 20, 1, 0)
+        ArrowLabel.Position = UDim2.new(1, -25, 0, 0)
+        ArrowLabel.BackgroundTransparency = 1
+        ArrowLabel.Text = "▼"
+        ArrowLabel.TextColor3 = Color3.fromRGB(130, 70, 255)
+        ArrowLabel.Font = Enum.Font.Gotham
+        ArrowLabel.TextSize = 12
+        ArrowLabel.Parent = DropdownButton
+        
+        -- Dropdown menu (abre para cima)
+        local DropdownMenu = Instance.new("Frame")
+        DropdownMenu.Name = "Menu"
+        DropdownMenu.Size = UDim2.new(0, 150, 0, 0)
+        DropdownMenu.Position = UDim2.new(1, -160, 0, -5)
+        DropdownMenu.AnchorPoint = Vector2.new(0, 1)
+        DropdownMenu.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+        DropdownMenu.Visible = false
+        DropdownMenu.AutomaticSize = Enum.AutomaticSize.Y
+        DropdownMenu.Parent = DropdownFrame
+        
+        local MenuCorner = Instance.new("UICorner")
+        MenuCorner.CornerRadius = UDim.new(0, 4)
+        MenuCorner.Parent = DropdownMenu
+        
+        local MenuStroke = Instance.new("UIStroke")
+        MenuStroke.Color = Color3.fromRGB(130, 70, 255)
+        MenuStroke.Thickness = 1
+        MenuStroke.Parent = DropdownMenu
+        
+        local MenuList = Instance.new("ScrollingFrame")
+        MenuList.Name = "List"
+        MenuList.Size = UDim2.new(1, 0, 0, 120)
+        MenuList.BackgroundTransparency = 1
+        MenuList.BorderSize = 0
+        MenuList.ScrollBarThickness = 3
+        MenuList.ScrollBarImageColor3 = Color3.fromRGB(130, 70, 255)
+        MenuList.CanvasSize = UDim2.new(0, 0, 0, #options * 25)
+        MenuList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        MenuList.Parent = DropdownMenu
+        
+        -- Função para atualizar seleção
+        local function updateSelection(value)
+            local keys = {}
+            for key in string.gmatch(settingPath, "[^%.]+") do
+                table.insert(keys, key)
+            end
+            
+            local setting = Settings
+            for i = 1, #keys - 1 do
+                setting = setting[keys[i]]
+            end
+            
+            setting[keys[#keys]] = value
+            SelectedLabel.Text = value
+        end
+        
+        -- Inicializar
+        local keys = {}
+        for key in string.gmatch(settingPath, "[^%.]+") do
+            table.insert(keys, key)
+        end
+        
+        local currentValue = Settings
+        for i, key in ipairs(keys) do
+            currentValue = currentValue[key]
+        end
+        
+        SelectedLabel.Text = currentValue
+        
+        -- Criar opções
+        for _, option in ipairs(options) do
+            local OptionButton = Instance.new("TextButton")
+            OptionButton.Name = option .. "Option"
+            OptionButton.Size = UDim2.new(1, 0, 0, 25)
+            OptionButton.BackgroundTransparency = 1
+            OptionButton.Text = option
+            OptionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+            OptionButton.Font = Enum.Font.Gotham
+            OptionButton.TextSize = 14
+            OptionButton.Parent = MenuList
+            
+            OptionButton.MouseEnter:Connect(function()
+                OptionButton.BackgroundColor3 = Color3.fromRGB(130, 70, 255)
+                OptionButton.BackgroundTransparency = 0.8
+            end)
+            
+            OptionButton.MouseLeave:Connect(function()
+                OptionButton.BackgroundTransparency = 1
+            end)
+            
+            OptionButton.MouseButton1Click:Connect(function()
+                updateSelection(option)
+                DropdownMenu.Visible = false
+                ArrowLabel.Text = "▼"
+            end)
+        end
+        
+        -- Alternar visibilidade do menu
+        DropdownButton.MouseButton1Click:Connect(function()
+            DropdownMenu.Visible = not DropdownMenu.Visible
+            ArrowLabel.Text = DropdownMenu.Visible and "▲" or "▼"
+        end)
+        
+        -- Fechar ao clicar fora
+        UserInputService.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                local mousePos = UserInputService:GetMouseLocation()
+                local buttonPos = DropdownButton.AbsolutePosition
+                local buttonSize = DropdownButton.AbsoluteSize
+                local menuPos = DropdownMenu.AbsolutePosition
+                local menuSize = DropdownMenu.AbsoluteSize
+                
+                local inButton = mousePos.X >= buttonPos.X and mousePos.X <= buttonPos.X + buttonSize.X and
+                                mousePos.Y >= buttonPos.Y and mousePos.Y <= buttonPos.Y + buttonSize.Y
+                
+                local inMenu = DropdownMenu.Visible and
+                              mousePos.X >= menuPos.X and mousePos.X <= menuPos.X + menuSize.X and
+                              mousePos.Y >= menuPos.Y and mousePos.Y <= menuPos.Y + menuSize.Y
+                
+                if not inButton and not inMenu then
+                    DropdownMenu.Visible = false
+                    ArrowLabel.Text = "▼"
+                end
+            end
+        end)
+        
+        return DropdownFrame
+    end
+    
+    local function CreateKeybind(parent, title, desc, settingPath)
+        local KeybindFrame = Instance.new("Frame")
+        KeybindFrame.Name = title .. "Keybind"
+        KeybindFrame.Size = UDim2.new(1, 0, 0, 40)
+        KeybindFrame.BackgroundTransparency = 1
+        KeybindFrame.Parent = parent
+        
+        local TitleLabel = Instance.new("TextLabel")
+        TitleLabel.Name = "Title"
+        TitleLabel.Size = UDim2.new(0, 200, 1, 0)
+        TitleLabel.BackgroundTransparency = 1
+        TitleLabel.Text = title
+        TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        TitleLabel.Font = Enum.Font.Gotham
+        TitleLabel.TextSize = 14
+        TitleLabel.Parent = KeybindFrame
+        
+        local DescLabel = Instance.new("TextLabel")
+        DescLabel.Name = "Desc"
+        DescLabel.Size = UDim2.new(0, 200, 1, 0)
+        DescLabel.Position = UDim2.new(0, 205, 0, 0)
+        DescLabel.BackgroundTransparency = 1
+        DescLabel.Text = desc
+        DescLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+        DescLabel.TextXAlignment = Enum.TextXAlignment.Left
+        DescLabel.Font = Enum.Font.Gotham
+        DescLabel.TextSize = 12
+        DescLabel.Parent = KeybindFrame
+        
+        local KeyButton = Instance.new("TextButton")
+        KeyButton.Name = "Button"
+        KeyButton.Size = UDim2.new(0, 100, 0, 30)
+        KeyButton.Position = UDim2.new(1, -110, 0.5, -15)
+        KeyButton.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+        KeyButton.Text = ""
+        KeyButton.Parent = KeybindFrame
+        
+        local ButtonCorner = Instance.new("UICorner")
+        ButtonCorner.CornerRadius = UDim.new(0, 4)
+        ButtonCorner.Parent = KeyButton
+        
+        local ButtonStroke = Instance.new("UIStroke")
+        ButtonStroke.Color = Color3.fromRGB(130, 70, 255)
+        ButtonStroke.Thickness = 1
+        ButtonStroke.Parent = KeyButton
+        
+        local KeyLabel = Instance.new("TextLabel")
+        KeyLabel.Name = "Key"
+        KeyLabel.Size = UDim2.new(1, 0, 1, 0)
+        KeyLabel.BackgroundTransparency = 1
+        KeyLabel.Text = ""
+        KeyLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        KeyLabel.Font = Enum.Font.GothamBold
+        KeyLabel.TextSize = 14
+        KeyLabel.Parent = KeyButton
+        
+        local listening = false
+        
+        -- Função para atualizar tecla
+        local function updateKey(key)
+            local keys = {}
+            for key in string.gmatch(settingPath, "[^%.]+") do
+                table.insert(keys, key)
+            end
+            
+            local setting = Settings
+            for i = 1, #keys - 1 do
+                setting = setting[keys[i]]
+            end
+            
+            setting[keys[#keys]] = key
+            KeyLabel.Text = key
+        end
+        
+        -- Inicializar
+        local keys = {}
+        for key in string.gmatch(settingPath, "[^%.]+") do
+            table.insert(keys, key)
+        end
+        
+        local currentValue = Settings
+        for i, key in ipairs(keys) do
+            currentValue = currentValue[key]
+        end
+        
+        KeyLabel.Text = currentValue
+        
+        KeyButton.MouseButton1Click:Connect(function()
+            listening = true
+            KeyLabel.Text = "..."
+        end)
+        
+        UserInputService.InputBegan:Connect(function(input, gameProcessed)
+            if gameProcessed then return end
+            
+            if listening then
+                listening = false
+                
+                local key = ""
+                
+                if input.UserInputType == Enum.UserInputType.Keyboard then
+                    key = input.KeyCode.Name
+                elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    key = "Mouse1"
+                elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+                    key = "Mouse2"
+                elseif input.UserInputType == Enum.UserInputType.MouseButton3 then
+                    key = "Mouse3"
+                elseif input.UserInputType == Enum.UserInputType.MouseButton4 then
+                    key = "Mouse4"
+                elseif input.UserInputType == Enum.UserInputType.MouseButton5 then
+                    key = "Mouse5"
+                end
+                
+                if key ~= "" then
+                    updateKey(key)
+                else
+                    -- Restaurar valor anterior
+                    KeyLabel.Text = currentValue
+                end
+            end
+        end)
+        
+        return KeybindFrame
+    end
+    
+    local function CreateColorPicker(parent, title, desc, settingPath)
+        local ColorFrame = Instance.new("Frame")
+        ColorFrame.Name = title .. "Color"
+        ColorFrame.Size = UDim2.new(1, 0, 0, 40)
+        ColorFrame.BackgroundTransparency = 1
+        ColorFrame.Parent = parent
+        
+        local TitleLabel = Instance.new("TextLabel")
+        TitleLabel.Name = "Title"
+        TitleLabel.Size = UDim2.new(0, 200, 1, 0)
+        TitleLabel.BackgroundTransparency = 1
+        TitleLabel.Text = title
+        TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        TitleLabel.Font = Enum.Font.Gotham
+        TitleLabel.TextSize = 14
+        TitleLabel.Parent = ColorFrame
+        
+        local DescLabel = Instance.new("TextLabel")
+        DescLabel.Name = "Desc"
+        DescLabel.Size = UDim2.new(0, 200, 1, 0)
+        DescLabel.Position = UDim2.new(0, 205, 0, 0)
+        DescLabel.BackgroundTransparency = 1
+        DescLabel.Text = desc
+        DescLabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+        DescLabel.TextXAlignment = Enum.TextXAlignment.Left
+        DescLabel.Font = Enum.Font.Gotham
+        DescLabel.TextSize = 12
+        DescLabel.Parent = ColorFrame
+        
+        local ColorButton = Instance.new("TextButton")
+        ColorButton.Name = "Button"
+        ColorButton.Size = UDim2.new(0, 50, 0, 30)
+        ColorButton.Position = UDim2.new(1, -60, 0.5, -15)
+        ColorButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        ColorButton.Text = ""
+        ColorButton.Parent = ColorFrame
+        
+        local ButtonCorner = Instance.new("UICorner")
+        ButtonCorner.CornerRadius = UDim.new(0, 4)
+        ButtonCorner.Parent = ColorButton
+        
+        local ButtonStroke = Instance.new("UIStroke")
+        ButtonStroke.Color = Color3.fromRGB(130, 70, 255)
+        ButtonStroke.Thickness = 1
+        ButtonStroke.Parent = ColorButton
+        
+        -- Color Picker simples
+        local ColorPickerFrame = Instance.new("Frame")
+        ColorPickerFrame.Name = "Picker"
+        ColorPickerFrame.Size = UDim2.new(0, 200, 0, 200)
+        ColorPickerFrame.Position = UDim2.new(1, -210, 0, -210)
+        ColorPickerFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+        ColorPickerFrame.Visible = false
+        ColorPickerFrame.Parent = ColorFrame
+        
+        local PickerCorner = Instance.new("UICorner")
+        PickerCorner.CornerRadius = UDim.new(0, 4)
+        PickerCorner.Parent = ColorPickerFrame
+        
+        local PickerStroke = Instance.new("UIStroke")
+        PickerStroke.Color = Color3.fromRGB(130, 70, 255)
+        PickerStroke.Thickness = 1
+        PickerStroke.Parent = ColorPickerFrame
+        
+        -- Cores pré-definidas
+        local colors = {
+            Color3.fromRGB(255, 0, 0),
+            Color3.fromRGB(0, 255, 0),
+            Color3.fromRGB(0, 0, 255),
+            Color3.fromRGB(255, 255, 0),
+            Color3.fromRGB(255, 0, 255),
+            Color3.fromRGB(0, 255, 255),
+            Color3.fromRGB(255, 255, 255),
+            Color3.fromRGB(130, 70, 255)
+        }
+        
+        for i, color in ipairs(colors) do
+            local ColorOption = Instance.new("TextButton")
+            ColorOption.Name = "Color" .. i
+            ColorOption.Size = UDim2.new(0, 40, 0, 40)
+            ColorOption.Position = UDim2.new(0, 5 + ((i-1) % 4) * 45, 0, 5 + math.floor((i-1)/4) * 45)
+            ColorOption.BackgroundColor3 = color
+            ColorOption.Text = ""
+            ColorOption.Parent = ColorPickerFrame
+            
+            local OptionCorner = Instance.new("UICorner")
+            OptionCorner.CornerRadius = UDim.new(0, 4)
+            OptionCorner.Parent = ColorOption
+            
+            OptionOption.MouseButton1Click:Connect(function()
+                local keys = {}
+                for key in string.gmatch(settingPath, "[^%.]+") do
+                    table.insert(keys, key)
+                end
+                
+                local setting = Settings
+                for i = 1, #keys - 1 do
+                    setting = setting[keys[i]]
+                end
+                
+                setting[keys[#keys]] = color
+                ColorButton.BackgroundColor3 = color
+                ColorPickerFrame.Visible = false
+            end)
+        end
+        
+        -- Inicializar
+        local keys = {}
+        for key in string.gmatch(settingPath, "[^%.]+") do
+            table.insert(keys, key)
+        end
+        
+        local currentValue = Settings
+        for i, key in ipairs(keys) do
+            currentValue = currentValue[key]
+        end
+        
+        ColorButton.BackgroundColor3 = currentValue
+        
+        ColorButton.MouseButton1Click:Connect(function()
+            ColorPickerFrame.Visible = not ColorPickerFrame.Visible
+        end)
+        
+        return ColorFrame
+    end
+    
+    -- PREENCHER ABAS
+    -- AIMBOT
+    local aimbotContainer = Tabs["AIMBOT"]
+    
+    local aimbotMainSection, aimbotMainContent = CreateSection(aimbotContainer, "Main Settings")
+    CreateToggle(aimbotMainContent, "Enable Aimbot", "Toggle aimbot on/off", "Aimbot.Enabled")
+    CreateDropdown(aimbotMainContent, "Activation Mode", "Hold or toggle mode", "Aimbot.ActivationMode", {"Hold", "Toggle"})
+    CreateKeybind(aimbotMainContent, "Aimbot Key", "Key to activate aimbot", "Aimbot.Key")
+    CreateDropdown(aimbotMainContent, "Target Part", "Which part to aim at", "Aimbot.TargetPart", {"Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg", "RootPart"})
+    CreateSlider(aimbotMainContent, "Smoothness", "Aim smoothness", "Aimbot.Smoothness", 1, 100, "%")
+    CreateSlider(aimbotMainContent, "Prediction", "Target prediction", "Aimbot.Prediction", 0, 50, "")
+    CreateSlider(aimbotMainContent, "FOV", "Field of view", "Aimbot.FOV", 10, 360, "°")
+    
+    local aimbotVisualsSection, aimbotVisualsContent = CreateSection(aimbotContainer, "Visuals")
+    CreateToggle(aimbotVisualsContent, "Show FOV Circle", "Display FOV circle", "Aimbot.ShowFOV")
+    CreateColorPicker(aimbotVisualsContent, "FOV Color", "Color of FOV circle", "Aimbot.FOVColor")
+    CreateToggle(aimbotVisualsContent, "FOV Filled", "Fill FOV circle", "Aimbot.FOVFilled")
+    CreateSlider(aimbotVisualsContent, "FOV Transparency", "FOV circle transparency", "Aimbot.FOVTransparency", 0, 1, "")
+    CreateToggle(aimbotVisualsContent, "Show Aim Dot", "Display aim dot", "Aimbot.ShowDot")
+    CreateColorPicker(aimbotVisualsContent, "Dot Color", "Color of aim dot", "Aimbot.DotColor")
+    CreateSlider(aimbotVisualsContent, "Dot Size", "Size of aim dot", "Aimbot.DotSize", 2, 20, "px")
+    
+    local aimbotChecksSection, aimbotChecksContent = CreateSection(aimbotContainer, "Checks")
+    CreateToggle(aimbotChecksContent, "Wall Check", "Check if wall between", "Aimbot.WallCheck")
+    CreateToggle(aimbotChecksContent, "Team Check", "Ignore teammates", "Aimbot.TeamCheck")
+    CreateToggle(aimbotChecksContent, "Alive Check", "Only target alive", "Aimbot.AliveCheck")
+    CreateToggle(aimbotChecksContent, "Visibility Check", "Only visible targets", "Aimbot.VisibilityCheck")
+    
+    -- VISUALS
+    local visualsContainer = Tabs["VISUALS"]
+    
+    local crosshairSection, crosshairContent = CreateSection(visualsContainer, "Crosshair")
+    CreateToggle(crosshairContent, "Enable Crosshair", "Display custom crosshair", "Visuals.Crosshair.Enabled")
+    CreateColorPicker(crosshairContent, "Crosshair Color", "Color of crosshair", "Visuals.Crosshair.Color")
+    CreateSlider(crosshairContent, "Crosshair Size", "Size of crosshair", "Visuals.Crosshair.Size", 10, 50, "px")
+    CreateSlider(crosshairContent, "Crosshair Gap", "Gap between lines", "Visuals.Crosshair.Gap", 0, 20, "px")
+    CreateSlider(crosshairContent, "Crosshair Thickness", "Thickness of lines", "Visuals.Crosshair.Thickness", 1, 5, "px")
+    
+    local interfaceSection, interfaceContent = CreateSection(visualsContainer, "Interface")
+    CreateToggle(interfaceContent, "Show Watermark", "Display Spectrum Hub watermark", "Visuals.Watermark.Enabled")
+    CreateColorPicker(interfaceContent, "Watermark Color", "Color of watermark", "Visuals.Watermark.Color")
+    CreateToggle(interfaceContent, "Show FPS Counter", "Display FPS counter", "Visuals.FPS.Enabled")
+    
+    local effectsSection, effectsContent = CreateSection(visualsContainer, "Effects")
+    CreateToggle(effectsContent, "Hitmarker", "Show hitmarker on hit", "Visuals.Hitmarker.Enabled")
+    CreateColorPicker(effectsContent, "Hitmarker Color", "Color of hitmarker", "Visuals.Hitmarker.Color")
+    CreateToggle(effectsContent, "Hitmarker Sound", "Play sound on hit", "Visuals.Hitmarker.Sound")
+    CreateToggle(effectsContent, "Kill Effect", "Show effect on kill", "Visuals.KillEffect.Enabled")
+    CreateDropdown(effectsContent, "Kill Effect Type", "Type of kill effect", "Visuals.KillEffect.Type", {"Explosion", "Confetti", "Light"})
+    
+    -- ESP
+    local espContainer = Tabs["ESP"]
+    
+    local espGeneralSection, espGeneralContent = CreateSection(espContainer, "General")
+    CreateToggle(espGeneralContent, "Enable ESP", "Master ESP toggle", "ESP.Enabled")
+    CreateToggle(espGeneralContent, "Team Check", "Different colors for teams", "ESP.TeamCheck")
+    
+    local espBoxSection, espBoxContent = CreateSection(espContainer, "Box ESP")
+    CreateToggle(espBoxContent, "Box ESP", "Display boxes around players", "ESP.Box.Enabled")
+    CreateColorPicker(espBoxContent, "Box Color", "Color of ESP boxes", "ESP.Box.Color")
+    CreateToggle(espBoxContent, "Box Outline", "Add outline to boxes", "ESP.Box.Outline")
+    CreateDropdown(espBoxContent, "Box Type", "2D or 3D boxes", "ESP.Box.Type", {"2D", "3D"})
+    
+    local espNameSection, espNameContent = CreateSection(espContainer, "Name ESP")
+    CreateToggle(espNameContent, "Name ESP", "Display player names", "ESP.Name.Enabled")
+    CreateColorPicker(espNameContent, "Name Color", "Color of names", "ESP.Name.Color")
+    
+    local espDistanceSection, espDistanceContent = CreateSection(espContainer, "Distance ESP")
+    CreateToggle(espDistanceContent, "Distance ESP", "Display distance to players", "ESP.Distance.Enabled")
+    CreateColorPicker(espDistanceContent, "Distance Color", "Color of distance", "ESP.Distance.Color")
+    
+    local espHealthSection, espHealthContent = CreateSection(espContainer, "Health ESP")
+    CreateToggle(espHealthContent, "Health ESP", "Display health info", "ESP.Health.Enabled")
+    CreateToggle(espHealthContent, "Health Bar", "Show health bar", "ESP.Health.Bar")
+    CreateColorPicker(espHealthContent, "Health Bar Color", "Color of health bar", "ESP.Health.Color")
+    
+    local espWeaponSection, espWeaponContent = CreateSection(espContainer, "Weapon ESP")
+    CreateToggle(espWeaponContent, "Weapon ESP", "Display current weapon", "ESP.Weapon.Enabled")
+    CreateColorPicker(espWeaponContent, "Weapon Color", "Color of weapon text", "ESP.Weapon.Color")
+    
+    local espTracerSection, espTracerContent = CreateSection(espContainer, "Tracer Lines")
+    CreateToggle(espTracerContent, "Tracer Lines", "Draw lines to players", "ESP.Tracer.Enabled")
+    CreateColorPicker(espTracerContent, "Tracer Color", "Color of tracer lines", "ESP.Tracer.Color")
+    CreateSlider(espTracerContent, "Tracer Thickness", "Thickness of tracers", "ESP.Tracer.Thickness", 1, 5, "px")
+    CreateDropdown(espTracerContent, "Tracer Position", "Start position of tracers", "ESP.Tracer.Position", {"Bottom", "Center", "Mouse"})
+    
+    local espSkeletonSection, espSkeletonContent = CreateSection(espContainer, "Skeleton ESP")
+    CreateToggle(espSkeletonContent, "Skeleton ESP", "Draw player skeleton", "ESP.Skeleton.Enabled")
+    CreateColorPicker(espSkeletonContent, "Skeleton Color", "Color of skeleton", "ESP.Skeleton.Color")
+    CreateSlider(espSkeletonContent, "Skeleton Thickness", "Thickness of skeleton lines", "ESP.Skeleton.Thickness", 1, 5, "px")
+    
+    local espChamsSection, espChamsContent = CreateSection(espContainer, "Chams")
+    CreateToggle(espChamsContent, "Chams", "Highlight players through walls", "ESP.Chams.Enabled")
+    CreateColorPicker(espChamsContent, "Chams Color", "Color of chams", "ESP.Chams.Color")
+    
+    -- MISC
+    local miscContainer = Tabs["MISC"]
+    
+    local movementSection, movementContent = CreateSection(miscContainer, "Movement")
+    CreateToggle(movementContent, "Bunny Hop", "Auto jump when holding space", "Misc.BHop")
+    CreateToggle(movementContent, "No Clip", "Walk through walls", "Misc.NoClip")
+    CreateSlider(movementContent, "Walk Speed", "Player walk speed", "Misc.WalkSpeed", 16, 100, "")
+    CreateSlider(movementContent, "Jump Power", "Player jump power", "Misc.JumpPower", 50, 200, "")
+    CreateToggle(movementContent, "Air Jump", "Jump in mid-air", "Misc.AirJump")
+    CreateToggle(movementContent, "Infinite Jump", "Jump multiple times", "Misc.InfiniteJump")
+    CreateToggle(movementContent, "No Fall Damage", "Disable fall damage", "Misc.NoFallDamage")
+    
+    local antiAimSection, antiAimContent = CreateSection(miscContainer, "Anti Aim")
+    CreateToggle(antiAimContent, "Anti Aim", "Enable anti-aim", "Misc.AntiAim.Enabled")
+    CreateDropdown(antiAimContent, "Anti Aim Type", "Type of anti-aim", "Misc.AntiAim.Type", {"Spin", "Jitter", "Static"})
+    CreateSlider(antiAimContent, "Spin Speed", "Speed of spin", "Misc.AntiAim.Speed", 1, 30, "")
+    
+    local protectionSection, protectionContent = CreateSection(miscContainer, "Protection")
+    CreateToggle(protectionContent, "Stream Proof", "Hide all visuals for streaming", "Misc.StreamProof")
+    
+    -- PROFILES
+    local profilesContainer = Tabs["PROFILES"]
+    
+    local profileSection, profileContent = CreateSection(profilesContainer, "Profile Manager")
+    
+    -- Campo de texto para nome do perfil
+    local ProfileNameFrame = Instance.new("Frame")
+    ProfileNameFrame.Name = "ProfileNameFrame"
+    ProfileNameFrame.Size = UDim2.new(1, 0, 0, 50)
+    ProfileNameFrame.BackgroundTransparency = 1
+    ProfileNameFrame.Parent = profileContent
+    
+    local ProfileNameLabel = Instance.new("TextLabel")
+    ProfileNameLabel.Name = "Label"
+    ProfileNameLabel.Size = UDim2.new(0, 100, 1, 0)
+    ProfileNameLabel.BackgroundTransparency = 1
+    ProfileNameLabel.Text = "Profile Name:"
+    ProfileNameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ProfileNameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    ProfileNameLabel.Font = Enum.Font.Gotham
+    ProfileNameLabel.TextSize = 14
+    ProfileNameLabel.Parent = ProfileNameFrame
+    
+    local ProfileNameBox = Instance.new("TextBox")
+    ProfileNameBox.Name = "Input"
+    ProfileNameBox.Size = UDim2.new(0, 200, 0, 30)
+    ProfileNameBox.Position = UDim2.new(0, 105, 0.5, -15)
+    ProfileNameBox.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+    ProfileNameBox.PlaceholderText = "Enter profile name"
+    ProfileNameBox.PlaceholderColor3 = Color3.fromRGB(170, 170, 170)
+    ProfileNameBox.Text = ""
+    ProfileNameBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ProfileNameBox.Font = Enum.Font.Gotham
+    ProfileNameBox.TextSize = 14
+    ProfileNameBox.ClearTextOnFocus = false
+    ProfileNameBox.Parent = ProfileNameFrame
+    
+    local BoxCorner = Instance.new("UICorner")
+    BoxCorner.CornerRadius = UDim.new(0, 4)
+    BoxCorner.Parent = ProfileNameBox
+    
+    local BoxStroke = Instance.new("UIStroke")
+    BoxStroke.Color = Color3.fromRGB(130, 70, 255)
+    BoxStroke.Thickness = 1
+    BoxStroke.Parent = ProfileNameBox
+    
+    -- Botões
+    local ButtonsFrame = Instance.new("Frame")
+    ButtonsFrame.Name = "ButtonsFrame"
+    ButtonsFrame.Size = UDim2.new(1, 0, 0, 40)
+    ButtonsFrame.BackgroundTransparency = 1
+    ButtonsFrame.Parent = profileContent
+    
+    local SaveButton = Instance.new("TextButton")
+    SaveButton.Name = "SaveButton"
+    SaveButton.Size = UDim2.new(0, 120, 0, 30)
+    SaveButton.Position = UDim2.new(0, 0, 0.5, -15)
+    SaveButton.BackgroundColor3 = Color3.fromRGB(130, 70, 255)
+    SaveButton.Text = "Save Profile"
+    SaveButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    SaveButton.Font = Enum.Font.GothamBold
+    SaveButton.TextSize = 14
+    SaveButton.Parent = ButtonsFrame
+    
+    local SaveCorner = Instance.new("UICorner")
+    SaveCorner.CornerRadius = UDim.new(0, 4)
+    SaveCorner.Parent = SaveButton
+    
+    local LoadButton = Instance.new("TextButton")
+    LoadButton.Name = "LoadButton"
+    LoadButton.Size = UDim2.new(0, 120, 0, 30)
+    LoadButton.Position = UDim2.new(0, 130, 0.5, -15)
+    LoadButton.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+    LoadButton.Text = "Load Profile"
+    LoadButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    LoadButton.Font = Enum.Font.GothamBold
+    LoadButton.TextSize = 14
+    LoadButton.Parent = ButtonsFrame
+    
+    local LoadCorner = Instance.new("UICorner")
+    LoadCorner.CornerRadius = UDim.new(0, 4)
+    LoadCorner.Parent = LoadButton
+    
+    local LoadStroke = Instance.new("UIStroke")
+    LoadStroke.Color = Color3.fromRGB(130, 70, 255)
+    LoadStroke.Thickness = 1
+    LoadStroke.Parent = LoadButton
+    
+    -- Dropdown de perfis
+    local ProfilesDropdown = CreateDropdown(profileContent, "Available Profiles", "Select a profile", "Profiles.Current", {})
+    
+    -- OTHERS
+    local othersContainer = Tabs["OTHERS"]
+    
+    local menuSection, menuContent = CreateSection(othersContainer, "Menu Settings")
+    CreateKeybind(menuContent, "Menu Key", "Key to open/close menu", "Menu.Key")
+    
+    local creditsSection, creditsContent = CreateSection(othersContainer, "Credits & Info")
+    
+    local CreditsText = Instance.new("TextLabel")
+    CreditsText.Name = "CreditsText"
+    CreditsText.Size = UDim2.new(1, -20, 0, 100)
+    CreditsText.Position = UDim2.new(0, 10, 0, 10)
+    CreditsText.BackgroundTransparency = 1
+    CreditsText.Text = "Spectrum Hub v8.1.0\nDeveloped by FallenCrown1t\n© 2025\n\nFeatures:\n- Complete Aimbot System\n- Full ESP Package\n- Visual Enhancements\n- Movement Modifiers\n- Anti Aim\n- Profile System\n- Stream Proof Mode"
+    CreditsText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CreditsText.TextXAlignment = Enum.TextXAlignment.Left
+    CreditsText.TextYAlignment = Enum.TextYAlignment.Top
+    CreditsText.Font = Enum.Font.Gotham
+    CreditsText.TextSize = 14
+    CreditsText.Parent = creditsContent
+    
+    return ScreenGui
+end
+
+-- FUNÇÕES DE DESENHO
+local function CreateDrawings()
+    -- FOV Circle
+    Drawings.FOVCircle = Drawing.new("Circle")
+    Drawings.FOVCircle.Visible = false
+    Drawings.FOVCircle.Thickness = 1
+    Drawings.FOVCircle.NumSides = 64
+    Drawings.FOVCircle.Radius = Settings.Aimbot.FOV * 2
+    
+    -- Aim Dot
+    Drawings.AimDot = Drawing.new("Circle")
+    Drawings.AimDot.Visible = false
+    Drawings.AimDot.Thickness = 1
+    Drawings.AimDot.NumSides = 16
+    Drawings.AimDot.Radius = Settings.Aimbot.DotSize
+    Drawings.AimDot.Filled = true
+    
+    -- Crosshair lines
+    Drawings.CrosshairH = Drawing.new("Line")
+    Drawings.CrosshairH.Visible = false
+    Drawings.CrosshairH.Thickness = Settings.Visuals.Crosshair.Thickness
+    
+    Drawings.CrosshairV = Drawing.new("Line")
+    Drawings.CrosshairV.Visible = false
+    Drawings.CrosshairV.Thickness = Settings.Visuals.Crosshair.Thickness
+    
+    -- Watermark
+    Drawings.Watermark = Drawing.new("Text")
+    Drawings.Watermark.Visible = false
+    Drawings.Watermark.Text = "Spectrum Hub | FallenCrown1t | v8.1.0"
+    Drawings.Watermark.Size = 16
+    Drawings.Watermark.Position = Vector2.new(10, 10)
+    Drawings.Watermark.Center = false
+    Drawings.Watermark.Outline = true
+    
+    -- FPS Counter
+    Drawings.FPS = Drawing.new("Text")
+    Drawings.FPS.Visible = false
+    Drawings.FPS.Size = 14
+    Drawings.FPS.Position = Vector2.new(Camera.ViewportSize.X - 100, 10)
+    Drawings.FPS.Center = false
+    Drawings.FPS.Outline = true
+    
+    -- ESP Drawings (serão criados dinamicamente)
+    Drawings.ESP = {}
+end
+
+-- ATUALIZAR DESENHOS
+local function UpdateDrawings()
+    local mousePos = UserInputService:GetMouseLocation()
+    
+    -- Atualizar FOV Circle
+    if Settings.Aimbot.ShowFOV and Settings.Aimbot.Enabled then
+        Drawings.FOVCircle.Visible = not Settings.Misc.StreamProof
+        Drawings.FOVCircle.Position = Vector2.new(mousePos.X, mousePos.Y)
+        Drawings.FOVCircle.Color = Settings.Aimbot.FOVColor
+        Drawings.FOVCircle.Radius = Settings.Aimbot.FOV * 2
+        Drawings.FOVCircle.Filled = Settings.Aimbot.FOVFilled
+        Drawings.FOVCircle.Transparency = Settings.Aimbot.FOVTransparency
+    else
+        Drawings.FOVCircle.Visible = false
+    end
+    
+    -- Atualizar Aim Dot
+    if Settings.Aimbot.ShowDot and Settings.Aimbot.Enabled then
+        Drawings.AimDot.Visible = not Settings.Misc.StreamProof
+        Drawings.AimDot.Position = Vector2.new(mousePos.X, mousePos.Y)
+        Drawings.AimDot.Color = Settings.Aimbot.DotColor
+        Drawings.AimDot.Radius = Settings.Aimbot.DotSize
+    else
+        Drawings.AimDot.Visible = false
+    end
+    
+    -- Atualizar Crosshair
+    if Settings.Visuals.Crosshair.Enabled then
+        Drawings.CrosshairH.Visible = not Settings.Misc.StreamProof
+        Drawings.CrosshairV.Visible = not Settings.Misc.StreamProof
+        
+        local size = Settings.Visuals.Crosshair.Size
+        local gap = Settings.Visuals.Crosshair.Gap
+        local thickness = Settings.Visuals.Crosshair.Thickness
+        local color = Settings.Visuals.Crosshair.Color
+        
+        Drawings.CrosshairH.From = Vector2.new(mousePos.X - size - gap, mousePos.Y)
+        Drawings.CrosshairH.To = Vector2.new(mousePos.X - gap, mousePos.Y)
+        Drawings.CrosshairH.Color = color
+        Drawings.CrosshairH.Thickness = thickness
+        
+        Drawings.CrosshairV.From = Vector2.new(mousePos.X + gap, mousePos.Y)
+        Drawings.CrosshairV.To = Vector2.new(mousePos.X + size + gap, mousePos.Y)
+        Drawings.CrosshairV.Color = color
+        Drawings.CrosshairV.Thickness = thickness
+    else
+        Drawings.CrosshairH.Visible = false
+        Drawings.CrosshairV.Visible = false
+    end
+    
+    -- Atualizar Watermark
+    if Settings.Visuals.Watermark.Enabled then
+        Drawings.Watermark.Visible = not Settings.Misc.StreamProof
+        Drawings.Watermark.Color = Settings.Visuals.Watermark.Color
+    else
+        Drawings.Watermark.Visible = false
+    end
+    
+    -- Atualizar FPS Counter
+    if Settings.Visuals.FPS.Enabled then
+        Drawings.FPS.Visible = not Settings.Misc.StreamProof
+        Drawings.FPS.Text = "FPS: " .. math.floor(1 / RunService.RenderStepped:Wait())
+        Drawings.FPS.Color = Color3.fromRGB(255, 255, 255)
+    else
+        Drawings.FPS.Visible = false
+    end
+end
+
+-- FUNÇÕES DO AIMBOT
+local function GetClosestTarget()
+    local closestTarget = nil
+    local closestDistance = Settings.Aimbot.FOV * 2
+    local mousePos = UserInputService:GetMouseLocation()
+    
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Humanoid") then
+            local humanoid = player.Character.Humanoid
+            
+            -- Alive Check
+            if Settings.Aimbot.AliveCheck and humanoid.Health <= 0 then
+                continue
+            end
+            
+            -- Team Check
+            if Settings.Aimbot.TeamCheck and player.Team == LocalPlayer.Team then
+                continue
+            end
+            
+            local targetPart = nil
+            local partName = Settings.Aimbot.TargetPart
+            
+            if partName == "RootPart" then
+                targetPart = player.Character:FindFirstChild("HumanoidRootPart")
+            elseif partName == "Head" then
+                targetPart = player.Character:FindFirstChild("Head")
+            else
+                -- Para partes específicas (Left Arm, etc)
+                for _, part in ipairs(player.Character:GetChildren()) do
+                    if part.Name == partName or part.Name == partName:gsub(" ", "") then
+                        targetPart = part
+                        break
+                    end
+                end
+            end
+            
+            if targetPart then
+                -- Converter posição 3D para 2D
+                local vector, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
+                
+                if onScreen then
+                    local distance = (Vector2.new(vector.X, vector.Y) - mousePos).Magnitude
+                    
+                    -- Wall Check
+                    if Settings.Aimbot.WallCheck then
+                        local ray = Ray.new(Camera.CFrame.Position, (targetPart.Position - Camera.CFrame.Position).Unit * 1000)
+                        local hit, position = workspace:FindPartOnRay(ray, LocalPlayer.Character)
+                        if hit and not hit:IsDescendantOf(player.Character) then
+                            continue
+                        end
+                    end
+                    
+                    if distance < closestDistance then
+                        closestDistance = distance
+                        closestTarget = targetPart
+                    end
+                end
+            end
+        end
+    end
+    
+    return closestTarget
+end
+
+local function UpdateAimbot()
+    if not Settings.Aimbot.Enabled then return end
+    
+    -- Verificar se a tecla está pressionada
+    local keyPressed = false
+    local key = Settings.Aimbot.Key
+    
+    if key == "Mouse1" then
+        keyPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
+    elseif key == "Mouse2" then
+        keyPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+    elseif key == "Mouse3" then
+        keyPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton3)
+    elseif key == "Mouse4" then
+        keyPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton4)
+    elseif key == "Mouse5" then
+        keyPressed = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton5)
+    else
+        keyPressed = UserInputService:IsKeyDown(Enum.KeyCode[key])
+    end
+    
+    local shouldAim = false
+    
+    if Settings.Aimbot.ActivationMode == "Hold" then
+        shouldAim = keyPressed
+    else -- Toggle
+        if keyPressed and not lastKeyState then
+            aimbotToggled = not aimbotToggled
+        end
+        shouldAim = aimbotToggled
+        lastKeyState = keyPressed
+    end
+    
+    if shouldAim then
+        local target = GetClosestTarget()
+        if target then
+            local cameraPos = Camera.CFrame.Position
+            local targetPos = target.Position
+            
+            -- Predição
+            if Settings.Aimbot.Prediction > 0 and target.Parent:FindFirstChild("HumanoidRootPart") then
+                local velocity = target.Parent.HumanoidRootPart.Velocity
+                targetPos = targetPos + (velocity * (Settings.Aimbot.Prediction / 100))
+            end
+            
+            -- Suavização
+            local smooth = Settings.Aimbot.Smoothness / 100
+            local lookAt = CFrame.lookAt(cameraPos, targetPos)
+            Camera.CFrame = Camera.CFrame:Lerp(lookAt, smooth)
+        end
+    end
+end
+
+-- FUNÇÕES DE MOVIMENTO
+local function UpdateMovement()
+    local character = LocalPlayer.Character
+    if not character then return end
+    
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return end
+    
+    -- Walk Speed
+    humanoid.WalkSpeed = Settings.Misc.WalkSpeed
+    
+    -- Jump Power
+    humanoid.JumpPower = Settings.Misc.JumpPower
+    
+    -- Bunny Hop
+    if Settings.Misc.BHop then
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) and humanoid.FloorMaterial ~= Enum.Material.Air then
+            humanoid.Jump = true
+        end
+    end
+    
+    -- No Clip
+    if Settings.Misc.NoClip then
+        for _, part in ipairs(character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    else
+        for _, part in ipairs(character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+    end
+    
+    -- Anti Aim
+    if Settings.Misc.AntiAim.Enabled then
+        local rootPart = character:FindFirstChild("HumanoidRootPart")
+        if rootPart then
+            if Settings.Misc.AntiAim.Type == "Spin" then
+                rootPart.CFrame = rootPart.CFrame * CFrame.Angles(0, math.rad(Settings.Misc.AntiAim.Speed), 0)
+            elseif Settings.Misc.AntiAim.Type == "Jitter" then
+                local jitter = math.sin(tick() * 10) * 0.1
+                rootPart.CFrame = rootPart.CFrame * CFrame.Angles(0, jitter, 0)
+            end
+        end
+    end
+end
+
+-- SISTEMA DE PERFIS
+local function GetProfilePath()
+    return isfile and "SpectrumHub_Profiles/" or "spectrumhub_profiles/"
+end
+
+local function LoadProfiles()
+    local path = GetProfilePath()
+    local profileList = {"Default"}
+    
+    if isfolder and isfolder(path) then
+        local files = listfiles and listfiles(path) or {}
+        for _, file in ipairs(files) do
+            if file:sub(-5) == ".json" then
+                local name = file:match("([^/\\]+)%.json$")
+                if name and name ~= "Default" then
+                    table.insert(profileList, name)
+                end
+            end
+        end
+    end
+    
+    return profileList
+end
+
+local function SaveProfile(name)
+    if name == "" then return false end
+    
+    local path = GetProfilePath()
+    
+    -- Criar pasta se não existir
+    if not isfolder and makefolder then
+        if not isfolder(path) then
+            makefolder(path)
+        end
+    end
+    
+    local filePath = path .. name .. ".json"
+    local jsonData = HttpService:JSONEncode(Settings)
+    
+    if writefile then
+        writefile(filePath, jsonData)
+        return true
+    end
+    
+    return false
+end
+
+local function LoadProfile(name)
+    if name == "Default" then
+        -- Reset para configurações padrão
+        -- (manter a lógica de reset)
+        return true
+    end
+    
+    local path = GetProfilePath() .. name .. ".json"
+    
+    if isfile and isfile(path) then
+        local jsonData = readfile(path)
+        local loaded = HttpService:JSONDecode(jsonData)
+        
+        if loaded then
+            Settings = loaded
+            return true
+        end
+    end
+    
+    return false
+end
+
+-- GERENCIAMENTO DE MENU
+local function ToggleMenu()
+    local screenGui = CoreGui:FindFirstChild("SpectrumHub")
+    if screenGui then
+        local mainFrame = screenGui:FindFirstChild("MainFrame")
+        if mainFrame then
+            MenuVisible = not MenuVisible
+            mainFrame.Visible = MenuVisible
+        end
+    end
+end
+
+-- CONEXÕES PRINCIPAIS
+local function SetupConnections()
+    -- RenderStepped para aimbot e desenhos
+    Connections.RenderStepped = RunService.RenderStepped:Connect(function()
+        UpdateAimbot()
+        UpdateDrawings()
+    end)
+    
+    -- Heartbeat para movimento
+    Connections.Heartbeat = RunService.Heartbeat:Connect(function()
+        UpdateMovement()
+    end)
+    
+    -- Menu Key
+    Connections.InputBegan = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        
+        local key = Settings.Menu.Key
+        
+        local keyPressed = false
+        
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            keyPressed = input.KeyCode.Name == key
+        elseif input.UserInputType == Enum.UserInputType.MouseButton1 and key == "Mouse1" then
+            keyPressed = true
+        elseif input.UserInputType == Enum.UserInputType.MouseButton2 and key == "Mouse2" then
+            keyPressed = true
+        elseif input.UserInputType == Enum.UserInputType.MouseButton3 and key == "Mouse3" then
+            keyPressed = true
+        elseif input.UserInputType == Enum.UserInputType.MouseButton4 and key == "Mouse4" then
+            keyPressed = true
+        elseif input.UserInputType == Enum.UserInputType.MouseButton5 and key == "Mouse5" then
+            keyPressed = true
+        end
+        
+        if keyPressed and tick() - lastMenuKeyPress > 0.3 then
+            lastMenuKeyPress = tick()
+            ToggleMenu()
+        end
+    end)
+    
+    -- Infinite Jump
+    Connections.InfiniteJump = UserInputService.InputBegan:Connect(function(input)
+        if Settings.Misc.InfiniteJump and input.KeyCode == Enum.KeyCode.Space then
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid.Jump = true
+                end
+            end
+        end
+    end)
+end
+
+-- INICIALIZAÇÃO
+local function Initialize()
+    -- Criar pasta de perfis
+    local profilePath = GetProfilePath()
+    if not isfolder and makefolder then
+        if not isfolder(profilePath) then
+            makefolder(profilePath)
+        end
+    end
+    
+    -- Carregar perfil padrão
+    LoadProfile("Default")
+    
+    -- Criar interface
+    local gui = CreateUI()
+    
+    -- Criar drawings
+    CreateDrawings()
+    
+    -- Configurar conexões
+    SetupConnections()
+    
+    -- Notificação inicial
+    print("Spectrum Hub v8.1.0 loaded! Press " .. Settings.Menu.Key .. " to toggle menu.")
+end
+
+-- EXECUTAR
+local success, err = pcall(Initialize)
+if not success then
+    warn("Spectrum Hub failed to initialize: " .. tostring(err))
+end
